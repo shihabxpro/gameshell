@@ -33,9 +33,22 @@ jobs:
           yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
 
+      - name: Ensure a stable debug signing key
+        run: |
+          if [ ! -f app/gameshell.jks ]; then
+            keytool -genkeypair -keystore app/gameshell.jks \
+              -storepass android -keypass android -alias gameshell \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=GameShell, O=Shihab, C=BD"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add app/gameshell.jks
+            git commit -m "Add stable debug keystore [skip ci]"
+            git push
+          fi
+
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon --stacktrace
-
       - name: Collect APK
         run: cp app/build/outputs/apk/debug/app-debug.apk GameShell-debug.apk
 

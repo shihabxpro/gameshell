@@ -18,9 +18,21 @@ android {
     buildTypes {
         debug {
             debuggable true
+            signingConfig signingConfigs.debug
         }
         release {
             minifyEnabled false
+        }
+    }
+
+    signingConfigs {
+        debug {
+            // A committed debug key, so every CI build has the same signature and
+            // installs over the previous one instead of demanding an uninstall.
+            storeFile file('gameshell.jks')
+            storePassword 'android'
+            keyAlias 'gameshell'
+            keyPassword 'android'
         }
     }
 
