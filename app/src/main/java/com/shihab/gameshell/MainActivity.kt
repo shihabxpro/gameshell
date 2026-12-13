@@ -72,6 +72,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var home: ScrollView
     private lateinit var urlField: EditText
     private lateinit var progress: ProgressBar
+    private lateinit var panel: GamePanel
+    private lateinit var panelToggle: TextView
 
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private var barVisible = false
@@ -140,6 +142,19 @@ class MainActivity : AppCompatActivity() {
         root.addView(home, FrameLayout.LayoutParams(MATCH, MATCH))
         if (prefs.getBoolean(KEY_HOME_SEEN, false)) home.visibility = View.GONE
         else home.visibility = View.VISIBLE
+
+        panel = GamePanel(
+            this,
+            root,
+            object : GamePanel.Actions {
+                override fun onRotate() = rotate()
+                override fun onReload() = web.reload()
+                override fun onHome() = openHome()
+            },
+        )
+        panel.attach()
+        panelToggle.text = panelLabel(panel.isBubbleVisible())
+        updatePanelVisibility()
 
         setContentView(root)
 
@@ -233,6 +248,8 @@ class MainActivity : AppCompatActivity() {
                 play("https://baperrasta.com/")
             },
         )
+        panelToggle = action("", false) { toggleFloatingPanel() }
+        box.addView(panelToggle)
         box.addView(
             text(
                 "শেলের ভেতরে গেম পুরো স্ক্রিন নেবে। স্ক্রিনের একদম উপরের ধারে ট্যাপ করলে " +
@@ -466,6 +483,7 @@ class MainActivity : AppCompatActivity() {
         loadUrl(raw)
         prefs.edit().putBoolean(KEY_HOME_SEEN, true).apply()
         hideSystemBars()
+        updatePanelVisibility()
     }
 
     private fun openHome(show: Boolean = true) {        home.visibility = if (show) View.VISIBLE else View.GONE
@@ -476,6 +494,7 @@ class MainActivity : AppCompatActivity() {
             urlField.clearFocus()
         }
         hideSystemBars()
+        updatePanelVisibility()
     }
 
     private fun hideKeyboard() {
@@ -484,14 +503,27 @@ class MainActivity : AppCompatActivity() {
         urlField.clearFocus()
     }
 
-    private fun rotate() {
-        val landscape =
+    private fun rotate() {        val landscape =
             resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         requestedOrientation = if (landscape) {
             ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
         } else {
             ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         }
+    }
+
+    private fun panelLabel(on: Boolean) = "ফ্লোটিং প্যানেল: ${if (on) "চালু" else "বন্ধ"}"
+
+    private fun toggleFloatingPanel() {
+        if (!::panel.isInitialized) return
+        panel.toggleBubble()
+        panelToggle.text = panelLabel(panel.isBubbleVisible())
+        updatePanelVisibility()
+    }
+
+    private fun updatePanelVisibility() {
+        if (!::panel.isInitialized) return
+        panel.setBubbleVisible(panel.isBubbleVisible() && home.visibility != View.VISIBLE)
     }
 
     private fun toggleBar() {
@@ -542,6 +574,7 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         main.removeCallbacks(autoHideBar)
         main.removeCallbacks(rehideBars)
+        if (::panel.isInitialized) panel.detach()
         if (isFinishing) {
             web.loadUrl("about:blank")
             web.destroy()
