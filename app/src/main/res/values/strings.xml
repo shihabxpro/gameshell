@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">গেম শেল</string>
+    <string name="home_title">গেম শেল</string>
+    <string name="home_sub">ব্রাউজার গেমের জন্য ফুলস্ক্রিন শেল</string>
+    <string name="play">খেলুন</string>
+    <string name="baper_rasta">বাপের রাস্তা</string>
+    <string name="url_hint">https://baperrasta.com</string>
+</resources>

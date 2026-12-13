@@ -1,0 +1,61 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Install Android SDK components
+        run: |
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Build debug APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Collect APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk GameShell-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gameshell-debug-apk
+          path: GameShell-debug.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v1.0.{0}', github.run_number) }}
+          name: "GameShell v1.0.${{ github.run_number }}"
+          body: |
+            **গেম শেল (GameShell)** — ব্রাউজার গেমের জন্য ফুলস্ক্রিন অ্যান্ড্রয়েড শেল।
+
+            - **APK:** `GameShell-debug.apk`
+            - **Package:** `com.shihab.gameshell`
+            - **Min SDK:** Android 8.0 (API 26)
+            - ডিফল্ট গেম: [বাপের রাস্তা](https://baperrasta.com)
+          files: GameShell-debug.apk
+          make_latest: true
