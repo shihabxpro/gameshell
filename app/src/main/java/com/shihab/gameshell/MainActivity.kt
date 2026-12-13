@@ -76,6 +76,7 @@ class MainActivity : AppCompatActivity() {
 
     private val main = Handler(Looper.getMainLooper())
     private val autoHideBar = Runnable { showBar(false) }
+    private val rehideBars = Runnable { hideSystemBars() }
 
     private val prefs by lazy { getSharedPreferences(PREFS, MODE_PRIVATE) }
 
@@ -139,6 +140,17 @@ class MainActivity : AppCompatActivity() {
         else home.visibility = View.VISIBLE
 
         setContentView(root)
+
+        // A tap near the top edge reveals the system bars; put them back so the
+        // game keeps the whole screen, unless the keyboard is open.
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            val ime = insets.isVisible(WindowInsetsCompat.Type.ime())
+            if (!ime && insets.isVisible(WindowInsetsCompat.Type.systemBars())) {
+                main.removeCallbacks(rehideBars)
+                main.postDelayed(rehideBars, 900)
+            }
+            insets
+        }
     }
 
     private fun buildBar(): LinearLayout {
@@ -167,12 +179,13 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener {
                 action()
                 resetBarTimer()
+                hideSystemBars()
             }
         }
 
     private fun buildHome(): ScrollView {
         val scroll = ScrollView(this).apply {
-            setBackgroundColor(0xF20E1116.toInt())
+            setBackgroundColor(0xFF0E1116.toInt())
             isFillViewport = true
         }
         val box = LinearLayout(this).apply {
@@ -472,12 +485,20 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun toggleBar() = showBar(!barVisible)
+    private fun toggleBar() {
+        hideSystemBars()
+        showBar(!barVisible)
+    }
 
     private fun showBar(show: Boolean) {
         barVisible = show
         bar.visibility = if (show) View.VISIBLE else View.GONE
-        if (show) resetBarTimer() else main.removeCallbacks(autoHideBar)
+        if (show) {
+            resetBarTimer()
+            hideSystemBars()
+        } else {
+            main.removeCallbacks(autoHideBar)
+        }
     }
 
     private fun resetBarTimer() {
@@ -511,6 +532,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         main.removeCallbacks(autoHideBar)
+        main.removeCallbacks(rehideBars)
         if (isFinishing) {
             web.loadUrl("about:blank")
             web.destroy()
