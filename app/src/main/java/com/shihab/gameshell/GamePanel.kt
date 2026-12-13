@@ -52,7 +52,7 @@ class GamePanel(
     private companion object {
         const val PREFS = "gameshell"
         const val KEY_ON = "panel_on"
-        const val KEY_X = "panel_x"
+        const val KEY_SIDE = "panel_side"
         const val KEY_Y = "panel_y"
         const val RAM_GB = 1024.0 * 1024 * 1024
     }
@@ -326,7 +326,6 @@ class GamePanel(
                 MotionEvent.ACTION_UP -> {
                     if (dragged) {
                         snapToEdge(v)
-                        prefs.edit().putFloat(KEY_X, v.x).putFloat(KEY_Y, v.y).apply()
                     } else {
                         togglePanel()
                     }
@@ -340,8 +339,12 @@ class GamePanel(
 
     private fun snapToEdge(view: View) {
         val left = view.x + view.width / 2f < parent.width / 2f
+        prefs.edit()
+            .putInt(KEY_SIDE, if (left) 0 else 1)
+            .putFloat(KEY_Y, view.y)
+            .apply()
         view.animate()
-            .x(if (left) dp(6).toFloat() else (parent.width - view.width - dp(6)).toFloat())
+            .x(if (left) dp(4).toFloat() else (parent.width - view.width - dp(4)).toFloat())
             .setDuration(160)
             .start()
     }
@@ -349,12 +352,12 @@ class GamePanel(
     private fun restoreBubble() {
         val view = bubble ?: return
         if (parent.width == 0 || parent.height == 0) return
-        val x = prefs.getFloat(KEY_X, -1f)
-        val y = prefs.getFloat(KEY_Y, -1f)
         val maxX = (parent.width - view.width).coerceAtLeast(0).toFloat()
         val maxY = (parent.height - view.height).coerceAtLeast(0).toFloat()
-        view.x = if (x < 0f) maxX - dp(4) else x.coerceIn(0f, maxX)
-        view.y = if (y < 0f) parent.height * 0.35f else y.coerceIn(0f, maxY)
+        val y = prefs.getFloat(KEY_Y, -1f)
+        view.y = if (y < 0f) parent.height * 0.32f else y.coerceIn(0f, maxY)
+        view.x = if (prefs.getInt(KEY_SIDE, 1) == 0) dp(4).toFloat()
+        else maxX - dp(4)
     }
 
     private fun togglePanel() {
