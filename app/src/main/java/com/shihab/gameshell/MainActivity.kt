@@ -1,6 +1,7 @@
 package com.shihab.gameshell
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
@@ -17,6 +18,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
@@ -459,20 +461,27 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun play(raw: String) {
+        hideKeyboard()
         openHome(false)
         loadUrl(raw)
         prefs.edit().putBoolean(KEY_HOME_SEEN, true).apply()
         hideSystemBars()
     }
 
-    private fun openHome(show: Boolean = true) {
-        home.visibility = if (show) View.VISIBLE else View.GONE
+    private fun openHome(show: Boolean = true) {        home.visibility = if (show) View.VISIBLE else View.GONE
         showBar(false)
         if (show) {
+            hideKeyboard()
             urlField.setText(prefs.getString(KEY_URL, DEFAULT_URL))
             urlField.clearFocus()
         }
         hideSystemBars()
+    }
+
+    private fun hideKeyboard() {
+        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        imm.hideSoftInputFromWindow(urlField.windowToken, 0)
+        urlField.clearFocus()
     }
 
     private fun rotate() {
