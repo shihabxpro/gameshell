@@ -414,7 +414,7 @@ class GamePanel(
         val battery = act.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val temp = (battery?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) / 10f
         val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) ?: 0
-        val scale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1) ?: 100
+        val scale = (battery?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100).coerceAtLeast(1)
         val percent = level * 100 / scale
         tempText?.text = String.format(Locale.US, "%.1f°C · %d%%", temp, percent)
     }
