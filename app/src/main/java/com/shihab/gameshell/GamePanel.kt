@@ -23,6 +23,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
+import androidx.core.view.doOnLayout
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.max
@@ -111,7 +112,7 @@ class GamePanel(
         bubble = buildBubble()
         parent.addView(bubble, FrameLayout.LayoutParams(dp(46), dp(46)))
 
-        parent.post { restoreBubble() }
+        parent.doOnLayout { restoreBubble() }
         setBubbleVisible(prefs.getBoolean(KEY_ON, true))
     }
 
@@ -130,6 +131,15 @@ class GamePanel(
     }
 
     fun isBubbleVisible() = prefs.getBoolean(KEY_ON, true)
+
+    /** Keeps the handle on screen after the window changed shape (rotation). */
+    fun onWindowChanged() {
+        val view = bubble ?: return
+        if (parent.width == 0 || parent.height == 0) return
+        view.y = view.y.coerceIn(0f, (parent.height - view.height).coerceAtLeast(0).toFloat())
+        snapToEdge(view)
+        closePanel()
+    }
 
     fun toggleBubble(): Boolean {
         val on = !prefs.getBoolean(KEY_ON, true)
@@ -338,6 +348,7 @@ class GamePanel(
 
     private fun restoreBubble() {
         val view = bubble ?: return
+        if (parent.width == 0 || parent.height == 0) return
         val x = prefs.getFloat(KEY_X, -1f)
         val y = prefs.getFloat(KEY_Y, -1f)
         val maxX = (parent.width - view.width).coerceAtLeast(0).toFloat()

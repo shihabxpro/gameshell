@@ -560,8 +560,13 @@ class MainActivity : AppCompatActivity() {
         if (hasFocus) hideSystemBars()
     }
 
-    override fun onResume() {
-        super.onResume()
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (::panel.isInitialized) panel.onWindowChanged()
+        hideSystemBars()
+    }
+
+    override fun onResume() {        super.onResume()
         web.onResume()
         hideSystemBars()
     }
