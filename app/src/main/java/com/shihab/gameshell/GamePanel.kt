@@ -220,10 +220,12 @@ class GamePanel(
         val seek = SeekBar(act).apply {
             max = 100
             progress = currentBrightness()
+            splitTrack = false
+            minHeight = dp(26)
             progressTintList = ColorStateList.valueOf(accent)
-            progressBackgroundTintList = ColorStateList.valueOf(0x33FFFFFF)
+            progressBackgroundTintList = ColorStateList.valueOf(0x5CFFFFFF)
             thumbTintList = ColorStateList.valueOf(accent)
-            setPadding(0, 0, 0, 0)
+            setPadding(0, dp(6), 0, dp(6))
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
                     if (fromUser) applyBrightness(value)
@@ -233,7 +235,7 @@ class GamePanel(
                 override fun onStopTrackingTouch(bar: SeekBar) = Unit
             })
         }
-        card.addView(seek, LinearLayout.LayoutParams(MATCH, WRAP))
+        card.addView(seek, LinearLayout.LayoutParams(MATCH, dp(30)))
 
         val tools = LinearLayout(act).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -428,8 +430,8 @@ class GamePanel(
             act.contentResolver,
             Settings.System.SCREEN_BRIGHTNESS,
             128,
-        )
-        return (system * 100 / 255).coerceIn(0, 100)
+        ).coerceAtLeast(1)
+        return (system * 100 / 255).coerceIn(5, 100)
     }
 
     private fun applyBrightness(value: Int) {
