@@ -376,7 +376,6 @@ class MainActivity : AppCompatActivity() {
                 fullscreenHost.addView(view, FrameLayout.LayoutParams(MATCH, MATCH))
                 fullscreenHost.visibility = View.VISIBLE
                 web.visibility = View.GONE
-                callback.onCustomViewShown()
                 hideSystemBars()
             }
 
